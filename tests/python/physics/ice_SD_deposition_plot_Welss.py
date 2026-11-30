@@ -6,10 +6,9 @@ plt.rcParams['lines.markersize'] = 2
 # UWLCM (libcloudph++) runs: (file, label, color, c-axis color)
 libc_runs = [
     ('habit_vs_T_libcloud_Shima_2020.csv',                           'Shima 2020',                                                  'black',      'tab:orange'),
-    #('habit_vs_T_libcloud_Welss_IGF.csv',                           'Welss IGF',                                                   'tab:blue',   'tab:pink'),
     ('habit_vs_T_libcloud_Welss_IGF_branching.csv',                  'Welss IGF2 + branching above 200 um',                         'tab:green',  'tab:red'),
-    #('habit_vs_T_libcloud_Welss_IGF_branching_ventilation.csv',     'Welss IGF + branching + vent.',                               'tab:orange', 'tab:brown'),
-    ('habit_vs_T_libcloud_Welss_IGF_branching_ventilation_r_eq.csv', 'Welss IGF2 + branching above 200 um + modified ventilation ', 'tab:purple', 'tab:cyan'),
+    ('habit_vs_T_libcloud_Welss_IGF_branching_ventilation.csv',     'Welss IGF2 + branching + vent.',                               'tab:orange', 'tab:brown'),
+    ('habit_vs_T_libcloud_Welss_IGF_branching_ventilation_density.csv',  'Welss IGF2 + branching + vent. + rho_dep',                 'tab:blue', 'pink'),
 ]
 
 fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(8, 10), sharex=True)
