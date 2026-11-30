@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 plt.rcParams['font.size'] = 15
 plt.rcParams['lines.markersize'] = 2
@@ -8,7 +9,7 @@ libc_runs = [
     ('habit_vs_T_libcloud_Shima_2020.csv',                           'Shima 2020',                                                  'tab:blue',      'tab:blue'),
     ('habit_vs_T_libcloud_Welss_IGF_branching.csv',                  'Modified IGF, branching',                         'tab:green',  'tab:green'),
     ('habit_vs_T_libcloud_Welss_IGF_branching_ventilation.csv',     r'Modified IGF, branching, vent.($\phi$)',                               'tab:orange', 'tab:orange'),
-    ('habit_vs_T_libcloud_Welss_IGF_branching_ventilation_density.csv',  r'Modified IGF, branching, vent.($\phi$), $\rho_{dep}$ from JH2015',                 'tab:purple', 'tab:purple'),
+    ('habit_vs_T_libcloud_Welss_IGF_branching_ventilation_density.csv',  r'Modified IGF, branching, vent.($\phi$), $\rho_{dep}$',                 'tab:purple', 'tab:purple'),
     #('habit_vs_T_libcloud_Welss_IGF_branching_ventilation_size_constr.csv',  r'Modified IGF, branching, vent.($\phi$), $\rho_{dep}$ JH2015, spherical below 10~$\mu$m', 'violet', 'violet'),
  ]
 
@@ -35,9 +36,13 @@ def read_dat(fname):
 T_m,   m     = read_dat('Takahashi91_m.dat')
 T_a,   a     = read_dat('Takahashi91_a_axis.dat')
 T_c,   c     = read_dat('Takahashi91_b_axis.dat')
-T_rho, rho_i = read_dat('Takahashi91_rho.dat')
+#T_rho, rho_i = read_dat('Takahashi91_rho.dat')
+
+rho_i = m * 1e-9 / (4/3 * np.pi * a * a * c * 1e-18)
+T_rho = T_a
+
 color = 'tab:red'
-size = 10
+size = 20
 mark = "^"
 l = 'Takahashi 1991'
 ax1.scatter(T_m, m, label=l, color=color, s = size, marker = mark)
@@ -60,6 +65,6 @@ ax3.set_yscale("log")
 ax1.set_ylim([0.1, 20])
 ax2.set_ylim([1, 2e3])
 ax3.set_ylim([1, 2e3])
-ax4.set_ylim([250, 950])
+#ax4.set_ylim([250, 950])
 plt.tight_layout()
 plt.savefig("ice_habits_Welss.png", dpi=300)
