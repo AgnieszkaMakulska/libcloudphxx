@@ -162,8 +162,8 @@ namespace libcloudphxx
         //               / real_t(1e-3)
         //               );
 
-        quantity<si::dimensionless, real_t> gamma = growth_ratio(T, a, c);
-        return gamma < real_t(1) ? moist_air::rho_i_true<real_t>() * gamma : moist_air::rho_i_true<real_t>() / gamma;
+         quantity<si::dimensionless, real_t> gamma = growth_ratio(T, a, c);
+         return gamma < real_t(1) ? moist_air::rho_i_true<real_t>() * gamma : moist_air::rho_i_true<real_t>() / gamma;
       }
 
 
