@@ -2,14 +2,15 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 plt.rcParams['font.size'] = 15
-plt.rcParams['lines.markersize'] = 4
+plt.rcParams['lines.markersize'] = 5
 
 libc_runs = [
     ('data/habit_vs_T_libcloud_Shima_2020.csv',                           'no modifications',                                 'black', '.'),
+    ('data/habit_vs_T_libcloud_Welss_IGF.csv',                  'modified IGF',                         'tab:blue', '.'),
     ('data/habit_vs_T_libcloud_Welss_IGF_branching.csv',                  'modified IGF, branching',                         'tab:green', '.'),
-    ('data/habit_vs_T_libcloud_Welss_IGF_branching_ventilation.csv',     r'modified IGF, branching, vent.($\phi$)',            'tab:orange', 'x'),
-    ('data/habit_vs_T_libcloud_Welss_IGF_branching_ventilation_density.csv',  r'modified IGF, branching, vent.($\phi$), $\rho_{dep}$ JH15',  'tab:purple', '.'),
-    #('data/habit_vs_T_libcloud_Welss_IGF_branching_ventilation_size_constr.csv',  r'modified IGF, branching, vent.($\phi$), $\rho_{dep}$ JH2015, spherical below 10~$\mu$m', 'violet', '.'),
+    #('data/habit_vs_T_libcloud_Welss_IGF_branching_ventilation.csv',     r'modified IGF, branching, vent.($\phi$)',            'tab:orange', 'x'),
+    #('data/habit_vs_T_libcloud_Welss_IGF_branching_ventilation_density.csv',  r'modified IGF, branching, vent.($\phi$), $\rho_{dep}$ JH15',  'tab:purple', '.'),
+    ('data/habit_vs_T_libcloud_Welss_IGF_branching_ventilation_size_constr.csv',  r'modified IGF, branching, vent.($\phi$), $\rho_{dep}$ JH2015, spherical below 10~$\mu$m', 'violet', '.'),
  ]
 
 fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(20, 10), sharex=True)
@@ -37,8 +38,8 @@ T_a,   a     = read_dat('data/Takahashi91_a_axis.dat')
 T_c,   c     = read_dat('data/Takahashi91_b_axis.dat')
 T_rho, rho_i = read_dat('data/Takahashi91_rho.dat')
 
-rho_i_derived = m * 1e-9 / (4/3 * np.pi * a * a * c * 1e-18)
-#rho_i_derived = 8 * m * 1e-9 / (3 * np.sqrt(3) * a * a * c * 1e-18)
+#rho_i_derived = m * 1e-9 / (4/3 * np.pi * a * a * c * 1e-18)
+rho_i_derived = 8 * m * 1e-9 / (3 * np.sqrt(3) * a * a * c * 1e-18) / 8
 T_rho_derived = T_a
 
 color = 'tab:red'
@@ -52,7 +53,7 @@ ax4.scatter(T_rho, rho_i, label=l, color=color, s = size, marker = mark)
 ax4.scatter(T_rho_derived, rho_i_derived, label='T91 (derived)', color='blue', s = size, marker = mark)
 
 for ax in fig.axes:
-    ax.legend(fontsize=10)
+    ax.legend(fontsize=11)
     ax.grid()
 
 ax1.set_ylabel(r'm [$\mu$g]')
@@ -67,6 +68,6 @@ ax3.set_yscale("log")
 ax1.set_ylim([0.1, 10])
 ax2.set_ylim([1, 2e3])
 ax3.set_ylim([1, 2e3])
-#ax4.set_ylim([250, 950])
+#ax4.set_ylim([200, 1500])
 plt.tight_layout()
 plt.savefig("ice_habits_Welss.png", dpi=300)
