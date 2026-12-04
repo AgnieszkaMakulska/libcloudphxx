@@ -1,5 +1,4 @@
 #pragma once
-
 #include "units.hpp"
 #include "const_cp.hpp"
 #include "moist_air.hpp"
@@ -52,9 +51,9 @@ namespace libcloudphxx
         const quantity<si::length, real_t> c       // polar radius
       )
       {
-        // quasi-spherical small crystals: Gamma = 1 if 2*max(a,c) < 10 um
-        // const quantity<si::length, real_t> Dmax = real_t(2) * (a > c ? a : c);
-        // if (Dmax < real_t(1e-5) * si::meters) return real_t(1);
+        // quasi-spherical small crystals: Gamma = 1 if 2*max(a,c) < 5 um
+        const quantity<si::length, real_t> Dmax = real_t(2) * (a > c ? a : c);
+        if (Dmax < real_t(5e-6) * si::meters) return real_t(1);
 
         const real_t T_deg = (T - real_t(273.15) * si::kelvin) / si::kelvin;
 
@@ -82,17 +81,17 @@ namespace libcloudphxx
       const quantity<si::dynamic_viscosity, real_t> eta, // air viscosity
       const quantity<si::mass_density, real_t> rho       // moist air density
       ) {
-        //const quantity<si::length, real_t> r_max = a > c ? a : c; // particle's max radius
-        //const real_t X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_max, rho, eta));
+        const quantity<si::length, real_t> r_max = a > c ? a : c; // particle's max radius
+        const real_t X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_max, rho, eta));
 
-        const quantity<si::length, real_t> r_eq = std::cbrt(real_t(a * a * c / si::cubic_meters)) * si::meters; // equivalent volume radius
-        const real_t X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_eq, rho, eta));
+        //const quantity<si::length, real_t> r_eq = std::cbrt(real_t(a * a * c / si::cubic_meters)) * si::meters; // equivalent volume radius
+        //const real_t X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_eq, rho, eta));
         const real_t phi =  c / a;
         real_t fv =  (X <= real_t(1))
                       ? real_t(1.0)  + real_t(0.14) * X * X
                       : real_t(0.86) + real_t(0.28) * X;
-        if      (phi > real_t(1)) fv += real_t(2.8e-2) * X * phi;
-        else if (phi < real_t(1)) fv += real_t(2.8e-3) * X * std::sqrt(X) / phi;
+        //if      (phi > real_t(1)) fv += real_t(2.8e-2) * X * phi;
+        //else if (phi < real_t(1)) fv += real_t(2.8e-3) * X * std::sqrt(X) / phi;
         return fv;
       }
 
@@ -108,20 +107,20 @@ namespace libcloudphxx
       const quantity<si::dynamic_viscosity, real_t> eta, // air viscosity
       const quantity<si::mass_density, real_t> rho       // moist air density
       ) {
-        //const quantity<si::length, real_t> r_max = a > c ? a : c; // particle's max radius
-        //const quantity<si::dimensionless, real_t> X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_max, rho, eta));
+        const quantity<si::length, real_t> r_max = a > c ? a : c; // particle's max radius
+        const quantity<si::dimensionless, real_t> X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_max, rho, eta));
 
-        const quantity<si::length, real_t> r_eq = std::cbrt(real_t(a * a * c / si::cubic_meters)) * si::meters; // equivalent volume radius
-        const quantity<si::dimensionless, real_t> X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_eq, rho, eta));
+        //const quantity<si::length, real_t> r_eq = std::cbrt(real_t(a * a * c / si::cubic_meters)) * si::meters; // equivalent volume radius
+        //const quantity<si::dimensionless, real_t> X = std::cbrt(ventil::Sc(eta, rho, D)) * std::sqrt(ventil::Re(vterm_ice, r_eq, rho, eta));
 
         const real_t b1 = (X <= real_t(1)) ? real_t(1.0)  : real_t(0.86);
         const real_t b2 = (X <= real_t(1)) ? real_t(0.14) : real_t(0.28);
         const quantity<si::dimensionless, real_t> Xg = (X <= real_t(1)) ? X * X : X; // X^gamma
 
-        // return (b1 + b2 * Xg * std::sqrt(c / capacitance(a,c)))
-        //         / (b1 + b2 * Xg * std::sqrt(a / capacitance(a,c)));
-        return (b1 + b2 * Xg * std::sqrt(c / r_eq))
-                / (b1 + b2 * Xg * std::sqrt(a / r_eq));
+         return (b1 + b2 * Xg * std::sqrt(c / capacitance(a,c)))
+                 / (b1 + b2 * Xg * std::sqrt(a / capacitance(a,c)));
+        //return (b1 + b2 * Xg * std::sqrt(c / r_eq))
+        //        / (b1 + b2 * Xg * std::sqrt(a / r_eq));
       }
 
       // Deposition density
@@ -144,26 +143,26 @@ namespace libcloudphxx
         quantity<divide_typeof_helper<si::energy, si::mass>::type, real_t>
           l_s = const_cp::l_s<real_t>(T);
 
-        // const quantity<si::dimensionless, real_t> RH_lim = RH_i < p_vs(T) / p_vsi(T) ? RH_i : p_vs(T) / p_vsi(T);
-        // const real_t d_rho_i =  (RH_lim - real_t(1))
-        //                         / D
-        //                         / (
-        //                           RH_i / D / rho_v                                   // F_d
-        //                           +
-        //                           l_s / K / T * (l_s / R_v<real_t>() / T - real_t(1)) // F_k
-        //                         ) / si::kilograms * si::cubic_meters;
-        // const real_t d_rho_max =
-        //               (d_rho_i - real_t(5e-5)) > real_t(0) ?
-        //                d_rho_i - real_t(5e-5) : real_t(0);
-        //
-        // return  moist_air::rho_i_true<real_t>() * std::exp(
-        //               - real_t(3) * d_rho_max
-        //               / growth_ratio(T,a,c)
-        //               / real_t(1e-3)
-        //               );
+        const quantity<si::dimensionless, real_t> RH_lim = RH_i < p_vs(T) / p_vsi(T) ? RH_i : p_vs(T) / p_vsi(T);
+        const real_t d_rho_i =  (RH_lim - real_t(1))
+                                / D
+                                / (
+                                  RH_i / D / rho_v                                   // F_d
+                                  +
+                                  l_s / K / T * (l_s / R_v<real_t>() / T - real_t(1)) // F_k
+                                ) / si::kilograms * si::cubic_meters;
+        const real_t d_rho_max =
+                      (d_rho_i - real_t(5e-5)) > real_t(0) ?
+                       d_rho_i - real_t(5e-5) : real_t(0);
 
-         quantity<si::dimensionless, real_t> gamma = growth_ratio(T, a, c);
-         return gamma < real_t(1) ? moist_air::rho_i_true<real_t>() * gamma : moist_air::rho_i_true<real_t>() / gamma;
+        return  moist_air::rho_i_true<real_t>() * std::exp(
+                      - real_t(3) * d_rho_max
+                      / growth_ratio(T,a,c)
+                      / real_t(1e-3)
+                      );
+
+          //quantity<si::dimensionless, real_t> gamma = growth_ratio(T, a, c);
+          //return gamma < real_t(1) ? moist_air::rho_i_true<real_t>() * gamma : moist_air::rho_i_true<real_t>() / gamma;
       }
 
 
@@ -225,9 +224,10 @@ namespace libcloudphxx
         real_t gamma_star;
         if (dmi >= real_t(0) * si::kilograms) // deposition
         {
-          gamma_star = real_t(c/a) < real_t(40) ?   // limiting the growth ratio of very thin crystals
-            real_t(growth_ratio(T, a, c) *  ice_ventilation_coeff_ratio(a, c, vterm_ice, D, eta, rho))
-            : real_t(1);
+          // gamma_star = real_t(c/a) < real_t(40) ?   // limiting the growth ratio of very thin crystals
+          //   real_t(growth_ratio(T, a, c) *  ice_ventilation_coeff_ratio(a, c, vterm_ice, D, eta, rho))
+          //   : real_t(1);
+          gamma_star = real_t(growth_ratio(T, a, c) *  ice_ventilation_coeff_ratio(a, c, vterm_ice, D, eta, rho));
         }
         else // for sublimation gamma(T) = 1
         {
